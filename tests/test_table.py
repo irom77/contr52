@@ -7,7 +7,7 @@ from creole import server as wire
 from helpers import CTX, HANDS
 
 from contr52.sim.score import ns_score
-from contr52.sim.seats import HttpSeat
+from contr52.sim.seats import HttpSeat, Unreachable
 from contr52.sim.table import Deal, SeatFault, deal, play_board
 
 BOARD7 = Deal(0, (True, False), tuple(tuple(wire.parse_hand(HANDS[s])) for s in "NESW"))
@@ -125,6 +125,8 @@ def web():
         def do_GET(self):
             self.server.paths.append(self.path)
             status, body = self.server.root if self.path == "/" else self.server.replies.pop(0)
+            if status == "drop":
+                return self.connection.close()
             self.send_response(status)
             self.end_headers()
             self.wfile.write(json.dumps(body).encode())
@@ -153,6 +155,39 @@ def test_http_seat_reports_the_servers_error_after_one_retry(web, monkeypatch):
     web.replies = [(400, {"error": "no such hand"})] * 2
     with pytest.raises(RuntimeError, match="no such hand"):
         HttpSeat("x", web.url).ask("bid", {})
+
+
+def test_http_seat_retries_a_dropped_connection_once(web, monkeypatch):
+    monkeypatch.setattr("contr52.sim.seats.time.sleep", lambda s: None)
+    seat = HttpSeat("x", web.url)
+    web.replies = [("drop", {}), (200, {"bid": "1S"})]
+    assert seat.ask("bid", {}) == {"bid": "1S"}
+    web.replies = [("drop", {})] * 2
+    with pytest.raises(Unreachable, match="x at http"):
+        seat.ask("bid", {})
+
+
+def test_an_unreachable_robot_is_not_a_fault():
+    class Gone(Script):
+        def ask(self, endpoint, params):
+            raise Unreachable("gone")
+
+    with pytest.raises(Unreachable):
+        play_board(BOARD7, Gone("South", {}), Script("Others", {}), "IMP")
+
+
+def test_an_error_on_board_over_leaves_the_board_standing():
+    class NoBoardOver(Script):
+        def ask(self, endpoint, params):
+            if len(params.get("played", "")) == 104 or params["ctx"] == "-" * 8:
+                raise RuntimeError("400: no card to play")
+            return super().ask(endpoint, params)
+
+    for bids in (NORTH_4S, {}):
+        south, others = NoBoardOver("South", bids), Script("Others", bids)
+        assert play_board(BOARD7, south, others, "IMP") == table(bids)[2]
+        with pytest.raises(SeatFault, match="no card to play"):
+            play_board(BOARD7, south, others, "IMP", board_over_must_answer=True)
 
 
 def test_http_seat_needs_the_dailys_system(web):

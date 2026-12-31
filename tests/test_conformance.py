@@ -39,6 +39,19 @@ def test_a_missing_cors_header_fails_that_row_only(app):
     assert ["CORS" in r[0] for r in rows if not r[1]] == [True]
 
 
+def test_a_server_refusing_long_requests_fails_that_row_only(app):
+    def short_lines(environ, start):
+        if len(environ["QUERY_STRING"]) > 4094:
+            start("414 Too Long", [("Access-Control-Allow-Origin", "*")])
+            return [b"<html>"]
+        return app.wsgi_app(environ, start)
+
+    server, url = serve(short_lines)
+    rows = check(url, hands=60)
+    server.shutdown()
+    assert ["8,000" in r[0] for r in rows if not r[1]] == [True]
+
+
 def test_soak_counts_boards_and_times():
     r = soak(range(1, 5), workers=2, south=specs.SeatSpec("quick"))
     assert r.boards == 4 and r.fault is None and len(r.ms) > 20

@@ -20,6 +20,8 @@ PLAY = dict(LEAD, seat="N", hand="AKQ82.AJ4.KT9.76", dummy="T73.762.A54.Q985", p
 TIME = dict(boardTimeLimitMs="120000", boardTimeUsedMs="4200", sessionTimeLimitMs="960000",
             sessionTimeUsedMs="131900", sessionBoardsLeft="6")
 MEANINGS = json.dumps(["5+ spades", ""])
+# The longest request the site sends is about 8,000 characters (API §5).
+LONG = dict(BID, ctx="1C1D1H1S1N2C", meanings=json.dumps(["", "♠" * 285] * 3, ensure_ascii=False))
 
 
 class _Client:
@@ -91,6 +93,8 @@ def check(url: str, hands: int = 200) -> list[tuple[str, bool, str]]:
                         ("matchtype IMP", {"matchtype": "IMP"}), ("the time parameters", TIME)]:
         replies = [c.get(e, **p, **extra) for e, p in (("bid", BID), ("lead", LEAD), ("play", PLAY))]
         row(f"{name} accepted everywhere", all(s == 200 for s, _ in replies), [s for s, _ in replies])
+    long = c.get("bid", **LONG)
+    row("a request of 8,000 characters is answered", answered(long, "bid"), long[0])
     names = [(k, n) for k, l in (("ourSystem", "playsSystems"), ("theirSystem", "readsSystems"),
                                  ("ourCarding", "cardings"), ("theirCarding", "cardings")) for n in about.get(l, [])]
     refused = [f"{k}={n}" for k, n in names if any(c.get(e, **p, **{k: n})[0] != 200
@@ -108,7 +112,7 @@ def check(url: str, hands: int = 200) -> list[tuple[str, bool, str]]:
     seat = HttpSeat("robot", url)
     try:
         for number in (1, 2, 3):
-            play_board(deal(9, number), seat, seat, "IMP")
+            play_board(deal(9, number), seat, seat, "IMP", board_over_must_answer=True)
         row("three whole boards, all four seats, legal, board over answered", True)
     except Exception as exc:
         row("three whole boards, all four seats, legal, board over answered", False, exc)

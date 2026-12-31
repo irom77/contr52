@@ -6,8 +6,9 @@ import time
 
 from contr52 import ROOT
 from contr52.conformance import check
-from contr52.gate import MAX_BOARDS, confirmed, decide
+from contr52.gate import MAX_BOARDS, MIN_CONFIRM, confirmed, decide
 from contr52.sim.match import run_match, summary
+from contr52.sim.seats import Unreachable
 from contr52.sim.soak import soak
 from contr52.sim.specs import SeatSpec, named
 
@@ -66,7 +67,10 @@ def _gate(args) -> int:
 
 
 def _confirm(args) -> int:
-    passed = confirmed(_play(args, named(args.against), args.boards))
+    passed = confirmed(_play(args, named(args.against), args.boards), args.boards)
+    if passed is None:
+        print(f"no verdict: it takes at least {MIN_CONFIRM} scored boards, and 95% of those asked for")
+        return 2
     print("confirmed" if passed else "not confirmed")
     return int(not passed)
 
@@ -97,7 +101,11 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--against", required=True)
         p.set_defaults(run=run)
     args = parser.parse_args(argv)
-    return args.run(args)
+    try:
+        return args.run(args)
+    except Unreachable as exc:
+        print(f"stopped: {exc}\nThe boards played so far are kept: repeat the command to go on.")
+        return 2
 
 
 if __name__ == "__main__":

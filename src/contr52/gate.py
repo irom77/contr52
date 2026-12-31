@@ -10,6 +10,7 @@ from contr52.sim.match import Match
 H0, H1 = 0.0, 0.2                       # "no gain" against "a gain worth having"
 LIMIT = math.log(0.95 / 0.05)           # 5% wrong decisions each way
 MIN_BOARDS, MAX_BOARDS, STEP = 400, 10_000, 100
+MIN_CONFIRM = 200                       # and at least 95% of the boards asked for
 
 
 @dataclass(frozen=True)
@@ -53,6 +54,12 @@ def decide(m: Match) -> Verdict | None:
     return None if v.decision == "continue" else v
 
 
-def confirmed(m: Match) -> bool:
-    """The confirm tier, against real robots: no loss on average and no fault by the candidate."""
-    return bool(m.pairs) and sum(p.imps for p in m.pairs) >= 0 and all(f.who != "a" for f in m.faults)
+def confirmed(m: Match, boards: int) -> bool | None:
+    """The confirm tier, against real robots: no loss on average and no fault by the candidate.
+
+    None if too few of the `boards` asked for could be scored to say anything."""
+    if any(f.who == "a" for f in m.faults):
+        return False
+    if len(m.pairs) < MIN_CONFIRM or 100 * len(m.pairs) < 95 * boards:
+        return None
+    return sum(p.imps for p in m.pairs) >= 0

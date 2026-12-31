@@ -1,5 +1,6 @@
 """Robots at the simulator's table: ours in this process, others over HTTP."""
 
+import http.client
 import json
 import time
 import urllib.error
@@ -12,6 +13,10 @@ from contr52.position import SYSTEM
 
 BUSY = (429, 503)
 PATIENCE_S = 300
+
+
+class Unreachable(RuntimeError):
+    """A robot's server does not answer at all: no fault of its play, and the board can be played later."""
 
 
 class Seat(Protocol):
@@ -36,7 +41,7 @@ class HttpSeat:
 
     def __init__(self, name: str, url: str, timeout_s: float = 300):
         self.name, self.url, self.timeout_s = name, url.rstrip("/"), timeout_s
-        _, about = self._get("/")
+        self.about = about = self._answer("/")
         lists = {"ourSystem": about.get("playsSystems", []), "theirSystem": about.get("readsSystems", [])}
         if SYSTEM not in lists["ourSystem"]:
             raise RuntimeError(f"{name} at {url} does not list {SYSTEM} under playsSystems")
@@ -53,12 +58,19 @@ class HttpSeat:
                 return exc.code, {}
 
     def ask(self, endpoint: str, params: dict[str, str]) -> dict:
+        return self._answer(f"/{endpoint}?{urllib.parse.urlencode(params)}")
+
+    def _answer(self, path: str) -> dict:
         """Waits out a busy server as the site does; retries any other error once (API §6)."""
-        path = f"/{endpoint}?{urllib.parse.urlencode(params)}"
         waited, busy, failed = 0, 0, False
         while True:
-            status, body = self._get(path)
-            if status < 300:
+            try:
+                status, body = self._get(path)
+            except (OSError, http.client.HTTPException) as exc:
+                if failed:
+                    raise Unreachable(f"{self.name} at {self.url} does not answer: {exc}") from exc
+                status, body = 0, {}
+            if 200 <= status < 300:
                 return body
             if status in BUSY and waited < PATIENCE_S:
                 nap = min(2 ** busy, 5)

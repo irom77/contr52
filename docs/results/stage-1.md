@@ -33,4 +33,7 @@ pass  plays GIB-BBO
 22 of 22 rows pass
 ```
 
+A later version of the check adds a row, a request of 8,000 characters, and passes 23 of 23. gunicorn needs
+`--limit-request-line 8190` for it; its default refuses such requests.
+
 How often the hand fits what our calls announce, on 9,617 calls: points 99.1% for openings and 98.1% later; points and all four suit lengths together 96.3% and 94.0%. Of later calls, 5.9% announce nothing. Creole announces the middle 98% of the hands that make a call, so a few misses are expected.

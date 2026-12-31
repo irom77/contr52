@@ -33,7 +33,8 @@ def _board(job) -> tuple[str | None, list[float]]:
     south, number = job
     seat = _Timed(build(south))
     try:
-        play_board(deal(SEED, number), seat, build(SeatSpec("brill")), "IMP" if number % 2 else "MP")
+        play_board(deal(SEED, number), seat, build(SeatSpec("brill")), "IMP" if number % 2 else "MP",
+                   board_over_must_answer=True)
     except SeatFault as fault:
         return f"board {number}: {fault}\n{fault.params}", seat.ms
     return None, seat.ms

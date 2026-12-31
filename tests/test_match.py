@@ -4,10 +4,18 @@ import pytest
 
 from contr52.sim import match
 from contr52.sim.match import Pair, run_match, summary
+from contr52.sim.seats import Unreachable
 from contr52.sim.specs import SeatSpec
 from contr52.sim.table import Result
 
 QUICK, BRILL, OURS = SeatSpec("quick"), SeatSpec("brill"), SeatSpec("contr52")
+
+
+@pytest.fixture(autouse=True, scope="module")
+def committed():
+    with pytest.MonkeyPatch.context() as patch:         # these tests also run on an uncommitted tree
+        patch.setattr(match, "commit", lambda: "abc1234")
+        yield
 
 
 def play(a, b, boards, out, workers=2, **more):
@@ -53,6 +61,55 @@ def test_another_match_does_not_resume_this_file(forward, tmp_path):
     out.write_text(forward[1].read_text())
     with pytest.raises(ValueError, match="another match"):
         play(BRILL, QUICK, range(1, 7), out)
+
+
+def test_a_new_version_at_the_same_address_does_not_resume_this_file(tmp_path, monkeypatch):
+    v = {"engine": "X", "version": "1", "build": "one"}
+    monkeypatch.setattr(match, "running", lambda spec: v if spec.kind == "http" else {})
+    x, out = SeatSpec("http", "x", "http://x"), tmp_path / "m.jsonl"
+    assert play(x, QUICK, range(0), out).pairs == []
+    assert play(x, QUICK, range(0), out).pairs == []                    # the same version continues
+    v["build"] = "two"
+    with pytest.raises(ValueError, match="another version"):
+        play(x, QUICK, range(0), out)
+
+
+@pytest.mark.parametrize("version", ["abc1234-dirty", "unknown"])
+def test_uncommitted_code_does_not_resume(tmp_path, monkeypatch, version):
+    monkeypatch.setattr(match, "commit", lambda: version)
+    play(QUICK, QUICK, range(0), tmp_path / "m.jsonl")
+    with pytest.raises(ValueError, match="uncommitted"):
+        play(QUICK, QUICK, range(0), tmp_path / "m.jsonl")
+
+
+def test_running_tells_versions_and_weights_apart(tmp_path, monkeypatch):
+    from contr52.sim import specs
+    monkeypatch.setattr(specs, "HttpSeat", lambda name, url: type("S", (), {"about": {
+        "engine": "X", "version": "1", "build": "one", "preferred": 7}}))
+    assert specs.running(SeatSpec("http", "x", "http://x")) == {"engine": "X", "version": "1", "build": "one"}
+    ours = specs.running(OURS)
+    assert len(ours) == 2 and all(len(h) == 64 for h in ours.values()) and specs.running(BRILL) == ours
+
+
+def test_an_unreachable_robot_stops_the_match_and_its_boards_are_replayed(forward, tmp_path, monkeypatch):
+    lines = forward[1].read_text().splitlines()
+    out = tmp_path / "m.jsonl"
+    out.write_text("\n".join(lines[:3]) + "\n")
+
+    class Pool:
+        def __init__(self, workers): pass
+        def __enter__(self): return self
+        def __exit__(self, *a): pass
+        def imap(self, f, jobs):
+            yield match._read(lines[3])
+            raise Unreachable("gone")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(match.multiprocessing, "get_context", lambda kind: type("C", (), {"Pool": Pool}))
+        with pytest.raises(Unreachable):
+            play(QUICK, BRILL, range(1, 7), out)
+    assert out.read_text().splitlines() == lines[:4]
+    assert play(QUICK, BRILL, range(1, 7), out).pairs == forward[0].pairs
 
 
 def test_a_fault_is_reported_not_scored(tmp_path):

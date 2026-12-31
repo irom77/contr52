@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from creole import server as wire
 
 from contr52.sim.score import ns_score
-from contr52.sim.seats import Seat
+from contr52.sim.seats import Seat, Unreachable
 
 SEATS = "NESW"
 VULS = [(False, False), (True, False), (False, True), (True, True)]
@@ -71,6 +71,8 @@ class _Table:
         self.last = (robot.name, SEATS[seat], endpoint, params)
         try:
             return robot.ask(endpoint, params)
+        except Unreachable:
+            raise
         except Exception as exc:
             raise SeatFault(*self.last, f"{type(exc).__name__}: {exc}") from exc
 
@@ -120,16 +122,25 @@ class _Table:
         return played, tricks
 
 
-def play_board(deal: Deal, south: Seat, others: Seat, matchtype: str) -> Result:
+def play_board(deal: Deal, south: Seat, others: Seat, matchtype: str, board_over_must_answer: bool = False) -> Result:
+    """The site ignores an error on the board-over message (API §4), so by default the board stands."""
     table = _Table(deal, south, others, matchtype)
+
+    def board_over(**more) -> None:
+        try:
+            table.ask(SOUTH, "play", **more)
+        except (SeatFault, Unreachable):
+            if board_over_must_answer:
+                raise
+
     table.bid()
     contract = wire.contract_from_calls(wire.parse_calls(table.ctx), deal.dealer)
     if contract is None:
-        table.ask(SOUTH, "play", played="")
+        board_over(played="")
         return Result(table.ctx, "", None, None, 0, "passed")
     cards, tricks = table.play(contract)
     played = "".join(map(wire.card_name, cards))
     declarer = contract["declarer"]
-    table.ask(SOUTH, "play", played=played, dummy=pbn(deal.hands[(declarer + 2) % 4]))
+    board_over(played=played, dummy=pbn(deal.hands[(declarer + 2) % 4]))
     role = {SOUTH: "declare", 0: "dummy"}.get(declarer, "defend")
     return Result(table.ctx, played, SEATS[declarer], tricks, ns_score(table.ctx, deal.dealer, deal.vul, tricks), role)

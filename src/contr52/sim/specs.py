@@ -1,8 +1,10 @@
 """Names for robots, so that a worker process can build the one it is told to."""
 
+import hashlib
 from dataclasses import dataclass
 from functools import lru_cache
 
+from contr52 import MODELS
 from contr52.engine import Engine
 from contr52.robots import BrillModel, CreoleRobot, EngineUnavailable
 from contr52.rusty import RustyBidder
@@ -44,6 +46,20 @@ def build(spec: SeatSpec) -> Seat:
     if spec.kind not in robots:
         raise ValueError(f"unknown robot {spec.kind!r}; known: http, {', '.join(robots)}")
     return LocalSeat(Engine(robots[spec.kind]()))
+
+
+def running(spec: SeatSpec) -> dict[str, str]:
+    """Which version this is, beyond our own commit: what the server says, or the hashes of the weights."""
+    if spec.kind == "http":
+        about = HttpSeat(spec.name, spec.url).about
+        return {key: str(about.get(key, "")) for key in ("engine", "version", "build")}
+    return {path.name: _sha256(path) for path in sorted(MODELS.glob("*.pt"))}
+
+
+@lru_cache(maxsize=None)
+def _sha256(path) -> str:
+    with path.open("rb") as fh:
+        return hashlib.file_digest(fh, "sha256").hexdigest()
 
 
 URLS = {"ben": "http://127.0.0.1:8085", "bencb": "http://127.0.0.1:8087"}

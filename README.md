@@ -24,7 +24,7 @@ cargo build --release --manifest-path bidder/Cargo.toml        # bids for our mo
 ## Run
 
 ```bash
-uv run gunicorn -w 1 --threads 4 -t 300 -b 127.0.0.1:8090 'contr52.server:make_app()'
+uv run gunicorn -w 1 --threads 4 -t 300 --limit-request-line 8190 -b 127.0.0.1:8090 'contr52.server:make_app()'
 curl -s 'http://127.0.0.1:8090/'                               # what it plays and supports
 uv run contr52 check http://127.0.0.1:8090                     # the API checklist
 ```
@@ -42,7 +42,7 @@ uv run contr52 soak --boards 1000                              # many boards, st
 ```
 
 A robot is `contr52`, `brill` (our model), `ben`, `bencb` or `name=http://address`. An interrupted match continues if you
-repeat the command on the same commit. How to start BEN: [docs/sparring.md](docs/sparring.md).
+repeat the command with the same versions of both robots and no uncommitted code. How to start BEN: [docs/sparring.md](docs/sparring.md).
 
 ## Results
 

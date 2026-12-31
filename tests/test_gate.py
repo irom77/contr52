@@ -49,8 +49,16 @@ def test_a_candidates_fault_rejects_it():
 
 
 def test_confirm_allows_no_loss():
-    assert confirmed(played([1, -1, 0])) and confirmed(played([2, -1]))
-    assert not confirmed(played([-1, 0])) and not confirmed(played([5], faults=["a"])) and not confirmed(played([]))
+    assert confirmed(played([1, -1] * 200), 400) is True and confirmed(played([2, -1] * 200), 400) is True
+    assert confirmed(played([-1, 0] * 200), 400) is False and confirmed(played([5], faults=["a"]), 400) is False
+
+
+def test_confirm_needs_the_boards():
+    assert confirmed(played([0], faults=["others"] * 399), 400) is None
+    assert confirmed(played([5] * 379, faults=["b"] * 21), 400) is None
+    assert confirmed(played([5] * 380, faults=["b"] * 20), 400) is True
+    assert confirmed(played([5] * 199), 199) is None                     # hundreds of boards, whatever was asked
+    assert confirmed(played([]), 400) is None
 
 
 @pytest.mark.slow

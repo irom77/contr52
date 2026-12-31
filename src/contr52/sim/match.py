@@ -11,7 +11,7 @@ from pathlib import Path
 from contr52.server import build as commit
 from contr52.sim.score import imps, matchpoint
 from contr52.sim.seats import Seat
-from contr52.sim.specs import SeatSpec, build
+from contr52.sim.specs import SeatSpec, build, running
 from contr52.sim.table import Result, SeatFault, deal, play_board
 
 
@@ -89,6 +89,10 @@ def _resume(out: Path, head: str) -> list[Pair | Fault]:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(head + "\n")
         return []
+    version = json.loads(head)["commit"]
+    if version == "unknown" or version.endswith("-dirty"):
+        raise ValueError(f"{out} exists, and with uncommitted code nobody can tell whether it is this version: "
+                         "commit first, or move the file away")
     whole = out.read_text().rpartition("\n")[0].splitlines()
     if not whole or whole[0] != head:
         raise ValueError(f"{out} belongs to another match or another version: choose a new name")
@@ -100,7 +104,8 @@ def run_match(a: SeatSpec, b: SeatSpec, others: SeatSpec, seed: int, boards: ran
               out: Path, stop: Callable[[Match], bool] = lambda m: False) -> Match:
     """Plays the boards in order, writing each to `out`, until done or until `stop` says so."""
     head = json.dumps({"commit": commit(), "seed": seed, "matchtype": matchtype, "a": asdict(a), "b": asdict(b),
-                       "others": asdict(others)})
+                       "others": asdict(others),
+                       "running": {"a": running(a), "b": running(b), "others": running(others)}})
     match = Match([], [])
 
     def add(record: Pair | Fault) -> None:
