@@ -1,0 +1,10 @@
+[package]
+name = "contr52-bidder"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Line-by-line JSON access to rusty-bidding-bot, for Contr52's model of Brill"
+
+[dependencies]
+rbb-wasm = { git = "https://github.com/bridge-craftwork/rusty-bidding-bot", rev = "5129370d891228b00793224a51f46ba9c07c1b61", default-features = false }
+serde_json = "1"

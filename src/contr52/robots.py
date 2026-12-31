@@ -107,3 +107,18 @@ class CreoleRobot:
         except wire.ApiError as exc:
             raise BadRequest(str(exc)) from exc
         return int(card)
+
+
+class BrillModel:
+    """Stands in for Brill in the simulator: Rusty's bidding, quick card play."""
+
+    name = "Brill model"
+
+    def __init__(self, bidder, player: Robot):
+        self.bidder, self.player = bidder, player
+
+    def bid(self, p: Position) -> Bid:
+        return self.bidder.bid(p)
+
+    def card(self, p: Position) -> int:
+        return self.player.card(p)
