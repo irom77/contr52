@@ -4,8 +4,14 @@ import argparse
 import sys
 import time
 
+from contr52 import ROOT
 from contr52.conformance import check
+from contr52.gate import MAX_BOARDS, confirmed, decide
+from contr52.sim.match import run_match, summary
 from contr52.sim.soak import soak
+from contr52.sim.specs import SeatSpec, named
+
+RUNS = ROOT / "runs"
 
 
 def _check(args) -> int:
@@ -29,6 +35,42 @@ def _soak(args) -> int:
     return int(r.fault is not None)
 
 
+def _play(args, others: SeatSpec, boards: int, **more):
+    a, b = named(args.a), named(args.b)
+    label = [n.partition("=")[0] for n in (args.a, args.b)]
+    out = RUNS / f"{label[0]}-v-{label[1]}-beside-{others.name or others.kind}-{args.matchtype}-{args.seed}.jsonl"
+    m = run_match(a, b, others, seed=args.seed, boards=range(1, boards + 1), workers=args.workers,
+                  matchtype=args.matchtype, out=out, **more)
+    s = summary(m)
+    print(f"{label[0]} v {label[1]}, South beside {others.name or others.kind}, {args.matchtype}: "
+          f"{s.mean:+.2f} ± {s.ci95:.2f} IMPs a board, {s.mp_percent:.1f}% matchpoints, {s.n} boards, {s.faults} faults")
+    for role, (n, mean) in s.by_role.items():
+        print(f"  {role:8} {mean:+.2f}  ({n} boards)")
+    for fault in m.faults[:5]:
+        print(f"  fault on board {fault.board} by {fault.who}: {fault.text[:300]}")
+    return m
+
+
+def _match(args) -> int:
+    _play(args, SeatSpec("brill"), args.boards)
+    return 0
+
+
+def _gate(args) -> int:
+    v = decide(_play(args, SeatSpec("brill"), MAX_BOARDS, stop=lambda m: decide(m) is not None))
+    if v is None:
+        print("no verdict: too many boards were lost to faults of the other robots")
+        return 2
+    print(f"{v.decision} ({v.reason}) after {v.n} boards: {v.mean:+.2f} ± {v.ci95:.2f}, llr {v.llr:.2f}")
+    return int(v.decision != "accept")
+
+
+def _confirm(args) -> int:
+    passed = confirmed(_play(args, named(args.against), args.boards))
+    print("confirmed" if passed else "not confirmed")
+    return int(not passed)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="contr52")
     commands = parser.add_subparsers(required=True)
@@ -39,6 +81,21 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--boards", type=int, default=1000)
     p.add_argument("--workers", type=int, default=4)
     p.set_defaults(run=_soak)
+    for name, run, first, second, text in [
+            ("match", _match, "a", "b", "two robots play South on the same deals"),
+            ("gate", _gate, "candidate", "champion", "play until it is clear whether the candidate is better"),
+            ("confirm", _confirm, "candidate", "champion", "the same against a real robot; no loss allowed")]:
+        p = commands.add_parser(name, help=text)
+        p.add_argument("a", metavar=first)
+        p.add_argument("b", metavar=second)
+        p.add_argument("--workers", type=int, default=4)
+        p.add_argument("--seed", type=int, default=1)
+        p.add_argument("--matchtype", choices=["IMP", "MP"], default="IMP")
+        if name != "gate":
+            p.add_argument("--boards", type=int, default=400)
+        if name == "confirm":
+            p.add_argument("--against", required=True)
+        p.set_defaults(run=run)
     args = parser.parse_args(argv)
     return args.run(args)
 
