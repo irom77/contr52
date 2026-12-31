@@ -1,0 +1,15 @@
+Contr52
+Copyright 2026 Irek Romaniuk
+
+This robot is built on other people's work:
+
+- Creole and Pidgin, by Henning Sperr (Apache-2.0): bidding network, belief
+  network, card play and call explanations. Used unmodified as a package.
+  https://github.com/hsperr/creole
+- rusty-bidding-bot, by bridge-craftwork (MIT or Apache-2.0): bids for the
+  model of Brill in our simulator.
+  https://github.com/bridge-craftwork/rusty-bidding-bot
+- endplay (MIT) and DDS, the double-dummy solver by Bo Haglund and
+  Soren Hein (Apache-2.0).
+
+The network weights are downloaded separately and are not part of this repo.

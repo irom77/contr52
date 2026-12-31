@@ -1,0 +1,42 @@
+[project]
+name = "contr52"
+version = "0.1.0"
+description = "A bridge robot for the Brill daily events, built on Creole"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = "==3.12.*"
+dependencies = [
+    "creole-bridge",
+    "endplay==0.5.12",
+    "flask>=3.0",
+    "gunicorn>=21.0",
+    "numpy>=2.0",
+    "torch>=2.2",
+]
+
+[project.scripts]
+contr52 = "contr52.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/contr52"]
+
+[tool.uv.sources]
+creole-bridge = { git = "https://github.com/hsperr/creole", rev = "c51b1269e6264a999d0132495c5cac72ae8bb544" }
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: takes over a minute"]
+addopts = "-m 'not slow'"
