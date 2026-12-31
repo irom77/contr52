@@ -44,3 +44,16 @@ def build(spec: SeatSpec) -> Seat:
     if spec.kind not in robots:
         raise ValueError(f"unknown robot {spec.kind!r}; known: http, {', '.join(robots)}")
     return LocalSeat(Engine(robots[spec.kind]()))
+
+
+URLS = {"ben": "http://127.0.0.1:8085", "bencb": "http://127.0.0.1:8087"}
+
+
+def named(name: str) -> SeatSpec:
+    """A robot as typed on the command line; `name=address` is any other Seat Robot API server."""
+    label, _, url = name.partition("=")
+    if url or label in URLS:
+        return SeatSpec("http", label, url or URLS[label])
+    if label not in ("contr52", "quick", "brill"):
+        raise ValueError(f"unknown robot {name!r}; known: contr52, quick, brill, {', '.join(URLS)}, name=http://...")
+    return SeatSpec(label)

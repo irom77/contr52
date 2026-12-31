@@ -96,6 +96,12 @@ def test_quick_robot_plays_legally(quick):
     assert quick.card(p) in legal_cards(p)
 
 
+def test_quick_robot_does_not_think_about_a_forced_card(quick, monkeypatch):
+    monkeypatch.setattr("contr52.robots.model.joint_card", lambda *a: 1 / 0)
+    p = card_position("W", "D8D4", hands={**HANDS, "W": "654.T53.2.AKT432"})
+    assert names([quick.card(p)]) == {"D2"}
+
+
 class Fake:
     name = "Fake"
 

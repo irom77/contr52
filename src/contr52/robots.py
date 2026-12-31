@@ -1,6 +1,7 @@
 """Robots: something that bids and plays cards from a Position."""
 
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Protocol
 
 import torch
@@ -78,9 +79,18 @@ class _QuickPlay:
         self.bidder = bidder
 
     def choose_card(self, contracts, batch, search=None, seed=None):
+        legal = torch.nonzero(batch.legal()[0]).flatten().tolist()
+        if len(legal) == 1:
+            return legal[0], [(legal[0], 1.0)]
         with self.bidder.lock:
             card = model.joint_card(self.bidder.net, contracts, batch)
         return card, [(card, 1.0)]
+
+
+@lru_cache(maxsize=None)
+def _bidder(path: str) -> model.CreoleBidBot:
+    """One copy of the bidding network per process: it is also the quick card player and the tie-breaker."""
+    return model.CreoleBidBot(path)
 
 
 class CreoleRobot:
@@ -90,7 +100,7 @@ class CreoleRobot:
         torch.set_num_threads(1)
         self.name = "quick" if quick else "Contr52"
         self.bot = wire.Creole.__new__(wire.Creole)
-        self.bot.bid = model.CreoleBidBot(str(MODELS / wire.BID_FILE))
+        self.bot.bid = _bidder(str(MODELS / wire.BID_FILE))
         self.bot.play = (_QuickPlay(self.bot.bid) if quick else
                          model.CreolePlayBot(str(MODELS / wire.BELIEF_FILE), self.bot.bid))
 
