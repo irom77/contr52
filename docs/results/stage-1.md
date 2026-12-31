@@ -1,6 +1,6 @@
 # Stage 1 results, 31 December 2026
 
-Commit 216cd3d, on a laptop, 4 processes at once, one thread each. The other three seats were our model of Brill.
+Commit 99237e5, on a laptop, 4 processes at once, one thread each. The other three seats were our model of Brill.
 
 ```
 $ contr52 soak --boards 1000 --workers 4
