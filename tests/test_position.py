@@ -14,7 +14,7 @@ def test_bid_position():
     {"vul": "Both"}, {"vul": ""}, {"matchtype": "mp"}, {"hand": "T73_762_A54_Q985"},
     {"ctx": "1S-P"}, {"boardTimeLimitMs": "120000"}, {"somethingNew": "x"},
     {"meanings": '["5+ spades",""]'}, {"partnerMeanings": "true"},
-    {"ourSystem": "gib-bbo", "theirSystem": "GIB-BBO", "theirCarding": "Brill-21GF"}])
+    {"ourSystem": "gib-bbo", "theirSystem": "GIB-BBO", "theirCarding": "GIB-BBO"}])
 def test_harmless_variants(change):
     assert parse("bid", {**B, **change}).seat == 2
 
@@ -27,7 +27,8 @@ def test_matchpoint_spellings():
 @pytest.mark.parametrize("change,word", [
     ({"hand": ""}, "hand"), ({"hand": "T73.762.A54.Q98"}, "13"), ({"seat": "W"}, "to call"),
     ({"ctx": "2S1S"}, "legal"), ({"vul": "maybe"}, "vulnerability"), ({"deal": "N:..."}, "deal"),
-    ({"ourSystem": "PRECISION"}, "PRECISION")])
+    ({"ourSystem": "PRECISION"}, "PRECISION"),
+    ({"theirCarding": "UDCA"}, "UDCA"), ({"theirSystem": "21GF"}, "21GF")])
 def test_bad_requests(change, word):
     with pytest.raises(BadRequest, match=word):
         parse("bid", {**B, **change})

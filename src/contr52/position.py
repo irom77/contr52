@@ -6,10 +6,8 @@ from dataclasses import dataclass
 from creole import server as wire
 
 SYSTEM = "GIB-BBO"
-PLAYS = [SYSTEM]
-READS = [SYSTEM, "Brill-21GF", "21GF"]
-CARDINGS = [*READS, "UDCA", "STANDARD"]
-NAMES = {"ourSystem": PLAYS, "ourCarding": PLAYS, "theirSystem": READS, "theirCarding": CARDINGS}
+SYSTEMS = [SYSTEM]              # all our networks are ever told, so all we claim to play or read
+NAMES = ("ourSystem", "ourCarding", "theirSystem", "theirCarding")
 MATCHPOINTS = {"MP", "MATCHPOINT", "MATCHPOINTS", "PAIRS"}
 
 
@@ -55,10 +53,9 @@ def _parse(endpoint: str, params: Mapping[str, str]) -> Position:
             raise BadRequest(f"Missing '{key}' parameter")
     if params.get("deal"):
         raise BadRequest("'deal' shows hidden hands: it must not be sent to a seat")
-    for key, known in NAMES.items():
-        name = params.get(key)
-        if name and name.upper() not in (n.upper() for n in known):
-            raise BadRequest(f"unsupported {key} {name!r}; supported: {', '.join(known)}")
+    for key in NAMES:
+        if params.get(key, SYSTEM).upper() not in ("", SYSTEM):
+            raise BadRequest(f"unsupported {key} {params[key]!r}; supported: {SYSTEM}")
     seat, dealer = wire.parse_seat(params["seat"], "seat"), wire.parse_seat(params["dealer"], "dealer")
     calls = wire.parse_calls(params["ctx"])
     over = wire.check_auction(calls, dealer).ended

@@ -10,7 +10,7 @@ from werkzeug.exceptions import HTTPException
 
 from contr52 import ROOT, __version__
 from contr52.engine import Engine
-from contr52.position import CARDINGS, PLAYS, READS, SYSTEM, BadRequest
+from contr52.position import NAMES, SYSTEM, SYSTEMS, BadRequest
 from contr52.robots import CreoleRobot, EngineUnavailable
 
 FLAGS = "players manualAlerts dummyProgress match cc carding samples readings".split()
@@ -30,8 +30,8 @@ def create_app(engine: Engine) -> Flask:
     about = {
         "engine": "Contr52", "version": __version__, "build": build(),
         "description": "Built on Creole by Henning Sperr (https://github.com/hsperr/creole)",
-        "playsSystems": PLAYS, "readsSystems": READS, "cardings": CARDINGS,
-        "defaults": {"ourSystem": SYSTEM, "theirSystem": SYSTEM, "ourCarding": SYSTEM, "theirCarding": "Brill-21GF"},
+        "playsSystems": SYSTEMS, "readsSystems": SYSTEMS, "cardings": SYSTEMS,
+        "defaults": {name: SYSTEM for name in NAMES},
         **{flag: False for flag in FLAGS},
     }
 
