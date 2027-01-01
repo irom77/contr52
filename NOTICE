@@ -12,4 +12,5 @@ This robot is built on other people's work:
 - endplay (MIT) and DDS, the double-dummy solver by Bo Haglund and
   Soren Hein (Apache-2.0).
 
-The network weights are downloaded separately and are not part of this repo.
+The network weights are downloaded separately and are not part of this repo. The
+Docker image contains Creole's, unmodified, from https://huggingface.co/hsperr/creole.
