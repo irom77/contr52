@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from functools import lru_cache
+from pathlib import Path
 from typing import Protocol
 
 import torch
@@ -96,11 +97,11 @@ def _bidder(path: str) -> model.CreoleBidBot:
 class CreoleRobot:
     """Creole, told that both sides play GIB as on BBO."""
 
-    def __init__(self, quick: bool = False):
+    def __init__(self, quick: bool = False, bidding: Path = MODELS / wire.BID_FILE):
         torch.set_num_threads(1)
         self.name = "quick" if quick else "Contr52"
         self.bot = wire.Creole.__new__(wire.Creole)
-        self.bot.bid = _bidder(str(MODELS / wire.BID_FILE))
+        self.bot.bid = _bidder(str(bidding))
         self.bot.play = (_QuickPlay(self.bot.bid) if quick else
                          model.CreolePlayBot(str(MODELS / wire.BELIEF_FILE), self.bot.bid))
 
@@ -117,6 +118,14 @@ class CreoleRobot:
         except wire.ApiError as exc:
             raise BadRequest(str(exc)) from exc
         return int(card)
+
+
+class BrillNet(CreoleRobot):
+    """Creole's network after learning Brill's own calls (contr52.train.clone); quick card play."""
+
+    def __init__(self, path: Path):
+        super().__init__(quick=True, bidding=path)
+        self.name = "Brill net"
 
 
 class BrillModel:
