@@ -42,3 +42,18 @@ Where B still misses bids:
 - He bids in the dailies as in the large file: B makes 87.4% of bids on deals of that file it has not seen.
 - The weak spot is what Brill does after a call that Brill would not have made. Bidding search needs exactly that.
 - Each distinct position counts once, however often it came up, so the unusual auctions weigh heavily in these figures.
+
+### The longer run
+
+1.7 million hands in four parts on a laptop, drawn from 1.5 million deals of the large file and the dailies to
+3 December, starting from B. Same check days.
+
+| After | All calls | Bids | Loss |
+|---|---|---|---|
+| Part 1 | 92.6% | 81.1% | 0.2351 |
+| Part 2 | 92.9% | 81.9% | 0.2375 |
+| Part 3 | 93.2% | 83.0% | 0.2330 |
+| Part 4 | 93.3% | 83.4% | 0.2339 |
+
+It has levelled off below the target of 85%. After part 2 it made 90.6% of bids with Brill in all four seats and 72.9%
+in the other auctions. The days from 18 December on are kept for one test of the final network.
