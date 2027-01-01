@@ -6,6 +6,8 @@ import time
 
 from contr52 import ROOT
 from contr52.conformance import check
+from contr52.data.pbn import Reader
+from contr52.field import report
 from contr52.gate import MAX_BOARDS, MIN_CONFIRM, confirmed, decide
 from contr52.sim.match import run_match, summary
 from contr52.sim.seats import Unreachable
@@ -75,6 +77,14 @@ def _confirm(args) -> int:
     return int(not passed)
 
 
+def _field(args) -> int:
+    reader = Reader(args.archive)
+    print(report(list(reader), args.entrant, args.since), end="")
+    if reader.skipped:
+        print(f"skipped records: {dict(reader.skipped)}", file=sys.stderr)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="contr52")
     commands = parser.add_subparsers(required=True)
@@ -85,6 +95,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--boards", type=int, default=1000)
     p.add_argument("--workers", type=int, default=4)
     p.set_defaults(run=_soak)
+    p = commands.add_parser("field", help="how an entrant did in the dailies, from Brill's archive")
+    p.add_argument("archive")
+    p.add_argument("--entrant", default="Contr52")
+    p.add_argument("--since", default="2026-12-01")
+    p.set_defaults(run=_field)
     for name, run, first, second, text in [
             ("match", _match, "a", "b", "two robots play South on the same deals"),
             ("gate", _gate, "candidate", "champion", "play until it is clear whether the candidate is better"),
