@@ -64,3 +64,20 @@ def test_only_brill_calls_and_each_position_once(records):
 
 def test_other_systems_and_short_events_are_left_out(records):
     assert not list(brill_calls(records.values(), "Brill"))
+
+
+def test_the_large_archive_names_the_system_by_file(tmp_path):
+    text = FILE.read_text().replace('[BiddingSystem "BBOGib"]\n', "")
+    with zipfile.ZipFile(tmp_path / "x.zip", "w") as z:
+        for name in ("training_output.pbn", "BBOGib_training_output.pbn", "BBOGib_output.pbn"):
+            z.writestr(name, text)
+    assert {r.system for r in Reader(tmp_path / "x.zip", "training_output.pbn")} == {"Brill"}
+    only = Reader(tmp_path / "x.zip", "BBOGib_training_output.pbn")
+    assert {r.system for r in only} == {"BBOGib"} and len(list(only)) == 3
+
+
+def test_south_is_brill_in_the_large_archive(tmp_path):
+    with zipfile.ZipFile(tmp_path / "x.zip", "w") as z:
+        z.writestr("BBOGib_training_output.pbn", FILE.read_text().replace('[South "Robo"]', '[South "BBOGib"]'))
+    record = next(iter(Reader(tmp_path / "x.zip", "BBOGib_training_output.pbn")))
+    assert {p.seat for p, _ in brill_calls([record])} == {0, 1, 2, 3}

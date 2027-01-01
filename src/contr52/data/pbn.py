@@ -20,6 +20,7 @@ from contr52.sim.score import calls_score
 
 GIB = "BBOGib"          # the archive's name for GIB-BBO
 SOUTH = 2
+BRILL = ("Brill", GIB)  # the large archive names the player after the system
 TAG = re.compile(r'\[(\w+) "(.*)"\]\s*$')
 NOTE = re.compile(r"=\d+=")
 DAILY = re.compile(r"daily-(.+)-\d{4}-\d\d-\d\d-field\.pbn$")
@@ -98,10 +99,10 @@ def _record(kind: str | None, tags: dict[str, str], auction: list[str]) -> Recor
 
 
 class Reader:
-    """Iterate over the records of a .pbn file, or of every .pbn in a .zip."""
+    """Iterate over the records of a .pbn file, or of every .pbn in a .zip, or of the `member` named."""
 
-    def __init__(self, path: Path):
-        self.path, self.skipped = Path(path), Counter()
+    def __init__(self, path: Path, member: str | None = None):
+        self.path, self.member, self.skipped = Path(path), member, Counter()
 
     def _files(self) -> Iterator[tuple[str | None, io.TextIOBase]]:
         if self.path.suffix != ".zip":
@@ -110,7 +111,7 @@ class Reader:
             return
         with zipfile.ZipFile(self.path) as archive:
             for name in archive.namelist():
-                if name.endswith(".pbn"):
+                if name == self.member if self.member else name.endswith(".pbn"):
                     daily = DAILY.search(name)
                     with archive.open(name) as raw:
                         yield daily and daily[1], io.TextIOWrapper(raw, encoding="utf-8", errors="replace")
@@ -119,6 +120,7 @@ class Reader:
         self.skipped.clear()
         for kind, lines in self._files():
             tags: dict[str, str] = {}
+            system = self.member and (GIB if self.member.startswith(GIB) else "Brill")
             auction: list[str] = []
             inside = False
             for line in lines:
@@ -127,7 +129,7 @@ class Reader:
                         line = f"{line.rstrip()} {more}"
                 tag = TAG.match(line)
                 if tag and tag[1] == "Event":
-                    yield from self._usable(kind, tags, auction)
+                    yield from self._usable(kind, {"BiddingSystem": system, **tags} if tags and system else tags, auction)
                     tags, auction = {}, []
                 if tag:
                     inside = tag[1] == "Auction"
@@ -135,7 +137,7 @@ class Reader:
                         tags[tag[1]] = tag[2]
                 elif inside and line.strip():
                     auction.append(line)
-            yield from self._usable(kind, tags, auction)
+            yield from self._usable(kind, {"BiddingSystem": system, **tags} if tags and system else tags, auction)
 
     def _usable(self, kind, tags, auction) -> Iterator[Record]:
         if not tags:
@@ -154,7 +156,7 @@ def brill_calls(records: Iterable[Record], system: str | None = GIB) -> Iterator
             continue
         for i, call in enumerate(r.calls):
             seat = (r.dealer + i) % 4
-            if seat == SOUTH and r.entrant != "Brill":
+            if seat == SOUTH and r.entrant not in BRILL:
                 continue
             key = (r.hands[seat], r.dealer, r.vul, r.calls[:i])
             if key not in seen:

@@ -71,9 +71,18 @@ class RustyBidder:
                     if last_try:
                         raise EngineUnavailable(f"contr52-bidder does not run: {exc}") from exc
 
-    def _bid(self, p: Position) -> Bid:
+    @staticmethod
+    def _table(p: Position) -> tuple[dict, list[str]]:
         table = {"dealer": wire.SEATS[p.dealer], "vul": VUL[p.vul], "scoring": p.matchtype, "audience": "brill"}
-        auction = [_word(c) for c in p.calls]
+        return table, [_word(c) for c in p.calls]
+
+    def call(self, p: Position) -> int:
+        """The call without its explanation, in about half the time."""
+        table, auction = self._table(p)
+        return wire.parse_call(self._ask("bid", {**table, "hand": _pbn(p.hand), "auction": auction})["call"])
+
+    def _bid(self, p: Position) -> Bid:
+        table, auction = self._table(p)
         call = self._ask("bid", {**table, "hand": _pbn(p.hand), "auction": auction})["call"]
         # `explanation` in the reply above can describe the hand held; the announcement only describes the call.
         step = self._ask("interpret", {**table, "auction": [*auction, call]})["steps"][-1]

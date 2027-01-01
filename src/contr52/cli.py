@@ -5,6 +5,7 @@ import sys
 import time
 
 from contr52 import ROOT
+from contr52.agree import measure
 from contr52.conformance import check
 from contr52.data.pbn import Reader
 from contr52.field import report
@@ -85,6 +86,12 @@ def _field(args) -> int:
     return 0
 
 
+def _agree(args) -> int:
+    print(f"{args.robot} and Brill: "
+          f"{measure(args.robot, args.archive, args.since, args.until, args.sample, args.workers)}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="contr52")
     commands = parser.add_subparsers(required=True)
@@ -100,6 +107,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--entrant", default="Contr52")
     p.add_argument("--since", default="2026-12-01")
     p.set_defaults(run=_field)
+    p = commands.add_parser("agree", help="how often a robot makes the real Brill's call")
+    p.add_argument("robot")
+    p.add_argument("archive")
+    p.add_argument("--since", default="2026-12-18", help="from this day on, nothing is trained or tuned")
+    p.add_argument("--until", default="9999")
+    p.add_argument("--sample", type=int, default=1500)
+    p.add_argument("--workers", type=int, default=4)
+    p.set_defaults(run=_agree)
     for name, run, first, second, text in [
             ("match", _match, "a", "b", "two robots play South on the same deals"),
             ("gate", _gate, "candidate", "champion", "play until it is clear whether the candidate is better"),

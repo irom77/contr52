@@ -1,11 +1,13 @@
 """Names for robots, so that a worker process can build the one it is told to."""
 
 import hashlib
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import lru_cache
 
 from contr52 import MODELS
 from contr52.engine import Engine
+from contr52.position import Position
 from contr52.robots import BrillModel, CreoleRobot, EngineUnavailable
 from contr52.rusty import RustyBidder
 from contr52.sim.seats import HttpSeat, LocalSeat, Seat
@@ -46,6 +48,16 @@ def build(spec: SeatSpec) -> Seat:
     if spec.kind not in robots:
         raise ValueError(f"unknown robot {spec.kind!r}; known: http, {', '.join(robots)}")
     return LocalSeat(Engine(robots[spec.kind]()))
+
+
+def caller(spec: SeatSpec) -> Callable[[Position], int]:
+    """Position -> call, for a robot in this process."""
+    if spec.kind == "brill":
+        return RustyBidder().call
+    if spec.kind in ("contr52", "quick"):
+        robot = _creole(True)           # the same bidding, without loading the card play
+        return lambda p: robot.bid(p).call
+    raise ValueError(f"{spec.name or spec.kind} does not run in this process")
 
 
 def running(spec: SeatSpec) -> dict[str, str]:

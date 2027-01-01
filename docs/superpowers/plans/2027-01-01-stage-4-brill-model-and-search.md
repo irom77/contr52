@@ -73,7 +73,7 @@ This is also the "results import" of stage 3: it reads our own results once we p
 - [ ] Tests: batched logits equal Creole's `policy_at` on 200 positions (1e-4); 50 steps on 64 positions lower the loss; a saved file loads through `load_joint`.
 - [ ] Measure speed on the laptop. If 48,000 positions are practical there, train on the dailies alone first: it is free and sets the mark to beat.
 - [ ] **Ask the user** before renting a GPU, with the measured price of the run.
-- [ ] Train three ways: dailies only, the large file only, the large file then dailies. The large file does not name its system, and comparing explanations did not settle it, so the held-out score decides whether it helps. Choose on 4 to 17 December, held back from training for this, and use the held-out days once.
+- [ ] Train three ways: dailies only, the large files only, the large files then dailies. The archive of 1 January holds two files of Brill bidding GIB-BBO (`BBOGib_training_output.pbn`, `BBOGib_output.pbn`); the other two are his own 2/1 on the same deals and are not used. Choose on 4 to 17 December, held back from training for this, and use the held-out days once.
 - [ ] **Target: 85% of bids**, from 74%. If the best is under 80%, stop and report instead of building on it. Commit the code and results.
 
 ### Task 5: The new Brill in the simulator
