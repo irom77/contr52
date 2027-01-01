@@ -19,7 +19,10 @@ def matchpoint(diff: int) -> float:
 
 
 def ns_score(ctx: str, dealer: int, vul: tuple[bool, bool], tricks: int | None) -> int:
-    calls = wire.parse_calls(ctx)
+    return calls_score(wire.parse_calls(ctx), dealer, vul, tricks)
+
+
+def calls_score(calls: list[int], dealer: int, vul: tuple[bool, bool], tricks: int | None) -> int:
     contract = wire.contract_from_calls(calls, dealer)
     if contract is None:
         return 0

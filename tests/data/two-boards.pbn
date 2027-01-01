@@ -1,0 +1,104 @@
+% PBN 2.1
+% EXPORT
+
+[Event "a"]
+[Date "2026.12.20"]
+[Board "1"]
+[West "Robot (Brill)"]
+[North "Robot (Brill)"]
+[East "Robot (Brill)"]
+[South "Robo"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:AKQ82.AJ4.KT9.76 J9.KQ98.876.J432 T73.762.A54.Q985 654.T53.QJ32.AKT"]
+[Scoring "IMP"]
+[BiddingSystem "BBOGib"]
+[Declarer "N"]
+[Contract "4S"]
+[Result "10"]
+[Auction "N"]
+1S =1= Pass 2S Pass
+4S Pass Pass =2=
+Pass
+[Note "1:made up [x >= 5]"]
+[PlayCards "HK H2
+H3 HA"]
+[Event "a"]
+[Date "2026.12.20"]
+[Board "1"]
+[West "Robot (Brill)"]
+[North "Robot (Brill)"]
+[East "Robot (Brill)"]
+[South "Brill"]
+[Dealer "N"]
+[Vulnerable "{"EW":false,"NS":true}"]
+[Deal "N:AKQ82.AJ4.KT9.76 J9.KQ98.876.J432 T73.762.A54.Q985 654.T53.QJ32.AKT"]
+[Scoring "IMP"]
+[BiddingSystem "BBOGib"]
+[Declarer "N"]
+[Contract "3N"]
+[Result "9"]
+[Auction "N"]
+1S =1= P 2S PASS
+3N P P =2=
+P
+[Note "1:made up [x >= 5]"]
+
+[Event "a"]
+[Date "2026.12.20"]
+[Board "1"]
+[West "Robot (Brill)"]
+[North "Robot (Brill)"]
+[East "Robot (Brill)"]
+[South "Other"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:AKQ82.AJ4.KT9.76 J9.KQ98.876.J432 T73.762.A54.Q985 654.T53.QJ32.AKT"]
+[Scoring "IMP"]
+[BiddingSystem "BBOGib"]
+[Declarer "N"]
+[Contract "4S"]
+
+[Auction "N"]
+1S =1= Pass 2S Pass
+4S Pass Pass Pass
+[Note "1:made up [x >= 5]"]
+
+[Event "a"]
+[Date "2026.12.20"]
+[Board "1"]
+[West "Robot (Brill)"]
+[North "Robot (Brill)"]
+[East "Robot (Brill)"]
+[South "Passer"]
+[Dealer "N"]
+[Vulnerable "None"]
+[Deal "N:AKQ82.AJ4.KT9.76 J9.KQ98.876.J432 T73.762.A54.Q985 654.T53.QJ32.AKT"]
+[Scoring "IMP"]
+[BiddingSystem "BBOGib"]
+[Declarer ""]
+[Contract "Pass"]
+
+[Auction "N"]
+Pass Pass Pass Pass
+[Note "1:made up [x >= 5]"]
+
+[Event "a"]
+[Date "2026.12.20"]
+[Board "1"]
+[West "Robot (Brill)"]
+[North "Robot (Brill)"]
+[East "Robot (Brill)"]
+[South "Broken"]
+[Dealer "N"]
+[Vulnerable "NS"]
+[Deal "N:AKQ82.AJ4.KT9.76 J9.KQ98.876.J432 T73.762.A54.Q985 654.T53.QJ32.AKT"]
+[Scoring "IMP"]
+[BiddingSystem "BBOGib"]
+[Declarer "N"]
+[Contract "4S"]
+[Result "10"]
+[Auction "N"]
+1S Pass ?? Pass
+[Note "1:made up [x >= 5]"]
+
