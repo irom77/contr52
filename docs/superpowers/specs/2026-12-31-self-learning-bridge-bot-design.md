@@ -13,6 +13,28 @@ Working name: **Contr52**. Lines marked **(call)** are my choices, and you can o
 - **Rusty stands in for Brill in the simulator**, using its `Brill-GIB-BBO` card, so our robot is not tested only beside itself.
 - **bridge-bot is dropped:** its repo and weights are gone, and the user will not pursue them.
 
+## Amendment, 1 January 2027: what the dailies show
+
+The organiser allows training on his deals. Measured on his archive of daily results, 23 August to 31 December 2026.
+
+**Creole in the full events of December** (the three-seats-Brill format, 496 boards of each kind):
+
+| | Creole | Best robot | Creole's place, people included |
+|---|---|---|---|
+| IMPs a board against the field | +0.40 ± 0.29 | BBOBen +0.64 ± 0.33 | 10 of 42 |
+| Matchpoints | 51.3% ± 2.1 | MortyAINovel 55.5% ± 2.3 | 22 of 41 |
+
+- **The lead is small.** Head to head on the same boards, only BBOBen (0.36 ± 0.24 IMPs a board) and MortyAI (0.29 ± 0.25) are clearly ahead of Creole among the robots.
+- **More of it comes from the auction than the play.** Where both reach the same contract, Creole loses 0.11 ± 0.14 to BBOBen; where they differ, 0.25 ± 0.19.
+- **No single kind of call explains it.** None of 21 kinds of auction decision shows a loss clear of zero.
+- **Matchpoints are the weaker half.** Creole bids the same whatever the scoring.
+- **Our model of Brill is poor.** Rusty finds the real Brill's bid (passes left out) 59% of the time, on 135 bids. Creole's own network, told GIB-BBO, finds 74%, on 897.
+- **BrilliaNN is a warning.** It was trained as Brill's partner on double-dummy scores and is no better than Brill here. Creole's author also found that double-dummy training gained nothing in real play, and that search in the bidding failed because the sampled hands did not fit the auction.
+
+So stage 4 starts with a faithful model of Brill, then uses it for what those attempts lacked: sampled hands that fit the auction, and a partner that answers like Brill. Training our own bidder by self-play waits until this is measured.
+
+We also host differently now: we publish a Docker image, and the mini PC is optional.
+
 ## 1. Goal
 
 Finish as high as possible in the Brill Bridge Challenge daily events, then in its robot matches, with a bot that keeps improving itself.
