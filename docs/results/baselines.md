@@ -42,5 +42,5 @@ uv run contr52 match contr52 ben   --boards 400 --workers 2 --seed 2027
 uv run contr52 match contr52 bencb --boards 400 --workers 2 --seed 2027
 ```
 
-Run at commit e9051e0. The run files of the first three say 54bada5: the same files, before the commits' author address
-was changed.
+Run at commit 6a327ef. The run files name it 54bada5 or e9051e0: the same code, before the history was tidied for
+publishing.
