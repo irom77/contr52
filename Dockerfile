@@ -30,5 +30,5 @@ USER contr52
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s \
   CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/')"]
-CMD ["gunicorn", "-w", "1", "--threads", "4", "-t", "300", "--limit-request-line", "8190", "-b", "0.0.0.0:8080", \
-     "contr52.server:make_app()"]
+CMD ["gunicorn", "-w", "1", "--threads", "4", "-t", "300", "--limit-request-line", "8190", "--no-control-socket", \
+     "-b", "0.0.0.0:8080", "contr52.server:make_app()"]

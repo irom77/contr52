@@ -14,7 +14,7 @@ It plays the GIB-BBO system and announces only that.
 ## Run it with Docker
 
 ```bash
-docker run --rm -p 8080:8080 ghcr.io/irom77/contr52            # linux/amd64, about 30 seconds to load
+docker run --rm -p 8080:8080 ghcr.io/irom77/contr52            # linux/amd64
 curl -s http://127.0.0.1:8080/                                 # what it plays and supports
 ```
 
