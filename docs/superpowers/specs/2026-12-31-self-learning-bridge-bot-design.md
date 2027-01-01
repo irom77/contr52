@@ -171,7 +171,7 @@ Our main engine would not fit there. The realistic route is its "CC:Ladder", whe
 | **0. Ask and look** | Ask the organiser for permissions. Open a Challenge account and record 30 days of standings | Permissions known; daily leaders known |
 | **1. It plays** | Creole bidding, explanations and card play; Seat API | Passes the conformance checklist; 1,000 boards with no illegal action |
 | **2. It is measured** | Daily simulator, gate, sparring robots | Self-match scores exactly 0; baselines published |
-| **3. It enters** | Mini PC service, results import | Milestone 1 |
+| **3. It enters** | Public Docker image, results import | Milestone 1 |
 | **4. Brill specialist** | Trained bidder and beliefs, bidding search | Milestone 2 |
 | **5. The loop and stronger play** | Automatic rounds, section 6 items 3 to 7 | Milestones 3, then 4 |
 | **6. Team bot** | Both seats, own system by self-play | Enters the round robin |

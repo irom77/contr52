@@ -11,9 +11,20 @@ gate that lets a new version replace the current one only when it wins on the sa
 
 It plays the GIB-BBO system and announces only that.
 
+## Run it with Docker
+
+```bash
+docker run --rm -p 8080:8080 ghcr.io/irom77/contr52            # linux/amd64, about 30 seconds to load
+curl -s http://127.0.0.1:8080/                                 # what it plays and supports
+```
+
+Creole's networks are inside, so it needs no internet, no GPU and no files. Each release is built by
+[a workflow](.github/workflows/image.yml) that runs the API checklist in the image, with 2 GB of memory, before
+publishing it.
+
 ## Install
 
-You need Linux, [uv](https://docs.astral.sh/uv/), and Rust for the simulator and most tests.
+To work on it, you need Linux, [uv](https://docs.astral.sh/uv/), and Rust for the simulator and most tests.
 
 ```bash
 uv sync

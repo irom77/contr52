@@ -2,6 +2,7 @@
 
 import json
 import logging
+import os
 import subprocess
 import time
 
@@ -18,6 +19,9 @@ log = logging.getLogger("contr52")
 
 
 def build() -> str:
+    """The commit that is running; an image has no git and is told when it is built."""
+    if told := os.environ.get("CONTR52_BUILD"):
+        return told
     try:
         return subprocess.run(["git", "describe", "--always", "--dirty"], cwd=ROOT, capture_output=True, text=True,
                               check=True).stdout.strip()

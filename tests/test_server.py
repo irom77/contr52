@@ -6,7 +6,7 @@ from helpers import HANDS
 
 from contr52.engine import Engine
 from contr52.robots import Bid, EngineUnavailable
-from contr52.server import create_app
+from contr52.server import build, create_app
 
 BID = "/bid?seat=S&dealer=N&vul=NS&ctx=1S--&hand=" + HANDS["S"]
 LEAD = "/lead?seat=E&dealer=N&vul=NS&ctx=1S--2S--4S------&hand=" + HANDS["E"]
@@ -99,3 +99,10 @@ def test_each_request_is_logged(c, capsys):
     c.get(BID)
     line = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
     assert line["endpoint"] == "bid" and line["answer"]["bid"] == "2S" and line["ms"] >= 0 and line["status"] == 200
+
+
+def test_an_image_states_the_commit_it_was_built_from(monkeypatch):
+    monkeypatch.setenv("CONTR52_BUILD", "abc1234")
+    assert build() == "abc1234"
+    monkeypatch.setenv("CONTR52_BUILD", "")
+    assert build() != ""
