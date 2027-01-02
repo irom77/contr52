@@ -62,6 +62,16 @@ def test_batched_logits_equal_creoles_own(creole):
         assert torch.equal(legal[i, k], mask)
 
 
+@torch.no_grad()
+def test_another_system_changes_only_the_players_told_to_use_it(creole):
+    batch = net.pack([net.Sequence.of(p, call) for p, call in _random_cases(40)])
+    gib, sayc = SYSTEMS[0], model.ID["SAYC"]
+    plain = net.call_logits(creole, batch)
+    mixed = net.call_logits(creole, batch, torch.tensor([gib, sayc] * 20))
+    assert torch.allclose(mixed[::2], plain[::2], atol=1e-5)
+    assert (mixed[1::2] - plain[1::2]).abs().amax((1, 2)).min() > 0.01
+
+
 def test_one_sequence_per_hand_and_auction():
     cases = _random_cases(120, seed=2)
     seqs = net.sequences(cases)

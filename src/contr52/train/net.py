@@ -106,8 +106,10 @@ def legal(batch: Batch) -> torch.Tensor:
     return call_legal(calls, every, batch.dealer.long())[:, :_steps(batch)]
 
 
-def call_logits(net: JointNet, batch: Batch) -> torch.Tensor:
-    """(N, T, 38): before the legal calls are singled out. Step k sees the first k calls only."""
+def call_logits(net: JointNet, batch: Batch, ours: torch.Tensor | None = None) -> torch.Tensor:
+    """(N, T, 38): before the legal calls are singled out. Step k sees the first k calls only.
+
+    `ours` (N,) is the system each player's side bids, when it is not GIB-BBO."""
     t, device = _steps(batch), batch.hand.device
     k = torch.arange(t, device=device)
     dealer, calls = batch.dealer.long(), batch.calls[:, :t].long()
@@ -117,9 +119,10 @@ def call_logits(net: JointNet, batch: Batch) -> torch.Tensor:
     x = torch.cat([fixed[:, None].expand(-1, t, -1), F.one_hot(turn, 4), (turn == 0)[..., None]], -1)
     before = F.pad(calls[:, :-1].clamp(min=0), (1, 0), value=START)
     who = F.pad(turn[:, :-1], (1, 0), value=4)
+    us = net.sys_us.weight[SYSTEMS[0]] if ours is None else net.sys_us(ours)[:, None]
     z = (F.linear(x.to(net.inp.weight.dtype), net.inp.weight[:, INPUTS], net.inp.bias) + net.tok(before)
          + net.who(who) + net.pos(k)
-         + net.sys_us.weight[SYSTEMS[0]] + net.sys_them.weight[SYSTEMS[1]])
+         + us + net.sys_them.weight[SYSTEMS[1]])
     for block in net.core:
         z = block(z)
     return net.call(net.ln(z))
