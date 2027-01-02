@@ -47,14 +47,19 @@ def deals(seed: int, n: int) -> list[Deal]:
 
 
 @torch.no_grad()
-def _souths(net, positions: list[Position], warmth: list[float], systems: list[int],
+def _souths(net, positions: list[Position], warmth: list[float], systems: list[int], avoid: list[int],
             rng: torch.Generator) -> list[int]:
+    """A call for each position; not the one to `avoid` (-1 for none) if the network thinks any other possible."""
     batch = pack([Sequence.of(p, wire.PASS) for p in positions])
     rows, k = torch.arange(len(positions)), torch.tensor([len(p.calls) for p in positions])
     logits = call_logits(net, batch, torch.tensor(systems))[rows, k].masked_fill(~legal(batch)[rows, k], -torch.inf)
-    odds, heat = logits.softmax(-1), torch.tensor(warmth)[:, None]
-    varied = (logits / heat.clamp(min=1)).masked_fill(odds < POSSIBLE, -torch.inf).softmax(-1)
-    return torch.where(heat[:, 0] == 0, odds.argmax(-1), torch.multinomial(varied, 1, generator=rng)[:, 0]).tolist()
+    odds, heat, avoid = logits.softmax(-1), torch.tensor(warmth)[:, None], torch.tensor(avoid)[:, None]
+    possible = odds >= POSSIBLE
+    others = possible & (torch.arange(wire.N_CALLS) != avoid)
+    possible = torch.where(others.any(-1, keepdim=True), others, possible)
+    varied = (logits / heat.clamp(min=1)).masked_fill(~possible, -torch.inf).softmax(-1)
+    best = odds.masked_fill(~possible, -1).argmax(-1)
+    return torch.where(heat[:, 0] == 0, best, torch.multinomial(varied, 1, generator=rng)[:, 0]).tolist()
 
 
 def auctions(net, brill: Callable[[Position], int], table: list[Deal], seed: int,
@@ -79,8 +84,11 @@ def auctions(net, brill: Callable[[Position], int], table: list[Deal], seed: int
             ours = [i for i in live if at[i].seat == SOUTH]
             said = dict(zip(his, pool.map(lambda i: brill(at[i]), his)))
             if ours:
+                # Until South leaves his path, half of its turns are made to, if there is another sensible call.
+                push = torch.randint(2, (len(ours),), generator=rng).tolist()
+                avoid = [said[i] if i in said and now else -1 for i, now in zip(ours, push)]
                 for i, call in zip(ours, _souths(net, [at[i] for i in ours], [warmth[i] for i in ours],
-                                                 [systems[i] for i in ours], rng)):
+                                                 [systems[i] for i in ours], avoid, rng)):
                     astray[i] |= said.get(i) != call
                     said[i] = call
             still = []

@@ -5,6 +5,8 @@ from creole import model
 from creole import server as wire
 
 from contr52 import MODELS
+from contr52.position import Position
+from contr52.robots import SYSTEMS
 from contr52.sim.table import SOUTH
 from contr52.train import collect
 
@@ -62,3 +64,16 @@ def test_half_the_deals_give_south_the_strongest_hand():
     assert sorted(c for h in deals[1].hands for c in h) == list(range(52))
     assert deals != collect.deals(seed=2, n=400)
     assert torch.equal(torch.tensor([d.dealer for d in deals]).bincount(), torch.tensor([100] * 4))
+
+
+def test_south_avoids_a_call_when_another_is_possible():
+    net = model.load_joint(str(MODELS / wire.BID_FILE))
+    positions = [Position(d.dealer, d.dealer, d.vul, d.hands[d.dealer], None, (), (), "IMP")
+                 for d in collect.deals(seed=8, n=60)]
+    ask = lambda avoid, heat: collect._souths(net, positions, [heat] * 60, [SYSTEMS[0]] * 60, avoid,
+                                              torch.Generator().manual_seed(0))
+    best = ask([-1] * 60, 0.0)
+    for heat in (0.0, 2.0):
+        other = ask(best, heat)
+        assert sum(a != b for a, b in zip(best, other)) > 20
+    assert ask(best, 0.0) == ask(best, 0.0)
