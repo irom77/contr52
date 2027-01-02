@@ -57,3 +57,30 @@ Where B still misses bids:
 
 It has levelled off below the target of 85%. After part 2 it made 90.6% of bids with Brill in all four seats and 72.9%
 in the other auctions. The days from 18 December on are kept for one test of the final network.
+
+### Asking Brill himself
+
+With his leave we run our own copy of Brill's image, cut off from his servers. South bids by Creole's network, often in
+another system or not its first choice, and Brill's calls after South has left his path are kept: 840,000 calls,
+222,000 of them bids. Training went on from part 4 with these and as many normal hands, and the dailies to 3 December.
+
+| | Dailies 4 to 17 December | | Fresh odd auctions, 1 | | Fresh odd auctions, 2 | |
+|---|---|---|---|---|---|---|
+| | Bids | Loss | Bids of 1,642 | Loss | Bids of 1,367 | Loss |
+| Before (part 4) | 83.4% | 0.234 | 79.4% | 0.193 | 83.7% | 0.184 |
+| After 178,000 calls | 83.0% | 0.209 | 78.9% | 0.179 | 83.6% | 0.168 |
+| **After 840,000 calls** | **83.9%** | **0.210** | **82.2%** | **0.159** | **86.2%** | **0.152** |
+
+## The network we use
+
+Chosen on the figures above, then tested once on the dailies of 18 to 31 December: 13,873 distinct positions, 3,873 bids.
+
+| | All calls | Bids | Loss |
+|---|---|---|---|
+| Creole as it is | 86.5% | 71.1% | 0.522 |
+| **Brill net** | **93.8%** | **83.5%** | **0.188** |
+
+- **The target of 85% is missed by 1.5 points**; the floor of 80% is passed.
+- His image of 1 January makes 97.4% of his published calls of 4 to 17 December and 94.8% of the bids (6,000
+  positions), so about 95% is the most a copy could reach.
+- He answers the same question the same way every time (300 of 300), and the scoring makes no difference.

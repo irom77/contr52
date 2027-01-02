@@ -5,6 +5,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from functools import lru_cache
 
+from creole import server as wire
+
 from contr52 import MODELS
 from contr52.engine import Engine
 from contr52.position import Position
@@ -61,11 +63,11 @@ def caller(spec: SeatSpec) -> Callable[[Position], int]:
 
 
 def running(spec: SeatSpec) -> dict[str, str]:
-    """Which version this is, beyond our own commit: what the server says, or the hashes of the weights."""
+    """Which version this is, beyond our own commit: what the server says, or the hashes of the weights it uses."""
     if spec.kind == "http":
         about = HttpSeat(spec.name, spec.url).about
         return {key: str(about.get(key, "")) for key in ("engine", "version", "build")}
-    return {path.name: _sha256(path) for path in sorted(MODELS.glob("*.pt"))}
+    return {name: _sha256(MODELS / name) for name in (wire.BELIEF_FILE, wire.BID_FILE)}
 
 
 @lru_cache(maxsize=None)
